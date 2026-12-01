@@ -333,7 +333,6 @@ Après la prise en main d'Orange sur SmartCity, nous avons appliqué la même d�
 ### Fichiers du rendu
 - `TD1_SmartCity.ows` — workflow Orange ; le CSV est référencé en **chemin relatif** (il doit rester dans le même dossier que le `.ows`).
 - `smartcity_residents_90.csv` — copie non modifiée du fichier brut fourni pour le TD.
-- `SHA256SUMS` — empreintes SHA-256 des deux CSV, pour vérifier qu'ils n'ont pas été modifiés. Celle de `smartcity_residents_90.csv` est identique à celle du fichier distribué en cours. Celle de `fil_rouge/vehicules_analyse_conso_co2.csv` est identique à celle de `donnees_nettoyees/vehicules_analyse_conso_co2.csv` dans le dépôt [Atelier-01](https://github.com/MachineLearning-NCJP/Atelier-01). Vérification sous Windows : `Get-FileHash <fichier>` ; sous Linux ou macOS : `sha256sum -c SHA256SUMS`.
 - `figures/` — exports d'image des widgets du workflow.
 - `fil_rouge/TD1_CO2.ows` — workflow Orange du projet CO₂, avec `fil_rouge/vehicules_analyse_conso_co2.csv` à côté (chemin relatif).
 - `fil_rouge/figures/` — exports des widgets du workflow CO₂.

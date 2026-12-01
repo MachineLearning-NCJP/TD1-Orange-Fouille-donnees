@@ -8,4 +8,3 @@ Atelier fouille de données, EISI 2e année — ABRANT Julien, BALEYDIER Paul, D
 - **Contrôle** : [scripts/controle_td1.py](scripts/controle_td1.py), recalcul des chiffres (outil de contrôle, l'analyse est faite dans Orange)
 
 Ouvrir les `.ows` avec Orange 3.41 ou plus récent ; chaque CSV doit rester dans le même dossier que son workflow (chemin relatif).
-- **Intégrité** : [SHA256SUMS](SHA256SUMS), empreintes des deux CSV (identiques aux fichiers d'origine)
