@@ -94,7 +94,13 @@ Lecture :
 |---|---|
 | ![Select Rows Central Velo](figures/10a_select_rows_central_velo.png) | ![Médiane Central Velo](figures/10b_mediane_central_velo.png) |
 
-Les deux autres groupes sont dans le workflow et en figures 10c-d (Sud + Bus) et 10e-f (Est + Voiture).
+| Groupe Sud + Bus | Médiane du groupe |
+|---|---|
+| ![Select Rows Sud Bus](figures/10c_select_rows_sud_bus.png) | ![Médiane Sud Bus](figures/10d_mediane_sud_bus.png) |
+
+| Groupe Est + Voiture | Médiane du groupe |
+|---|---|
+| ![Select Rows Est Voiture](figures/10e_select_rows_est_voiture.png) | ![Médiane Est Voiture](figures/10f_mediane_est_voiture.png) |
 
 4. **Test dans Orange (bonus 8)** : une branche séparée *File → Impute (Average/Most frequent) → Column Statistics*. Après imputation, il n'y a plus aucune valeur manquante. Les moyennes ne changent pas, puisqu'on ajoute la moyenne elle-même. Les médianes bougent un peu : Revenu passe de 3 150 à 3 136,48 et Eco_score de 62 à 62,5. Or la moyenne globale (3 123 €) attribuée au cycliste ID 9 est très éloignée de son groupe (≈ 2 525 €). C'est pourquoi la médiane par groupe est préférable.
 
@@ -128,6 +134,8 @@ Valeurs lues dans **Box Plot** (moyenne ± écart-type au-dessus de chaque boît
 | Bus (26) | 2 890 | 3 000 | 3 555 | 3 150 |
 | Voiture (48) | 3 050 | 3 190 | 3 320 | 3 173 |
 
+*Les effectifs sont ceux des revenus connus : Box Plot ignore les deux revenus manquants, donc Vélo compte 4 valeurs au lieu de 5 (ID 9) et Bus 26 au lieu de 27 (ID 30).*
+
 | Distance par Quartier | Q1 | Médiane | Q3 | Moyenne |
 |---|---|---|---|---|
 | Ouest | 5,5 | 6 | 6,5 | 6,1 |
@@ -141,10 +149,10 @@ Valeurs lues dans **Box Plot** (moyenne ± écart-type au-dessus de chaque boît
 Lecture :
 - Le **Nord** est nettement le quartier le plus éloigné du travail (ANOVA affichée par Box Plot : p < 0,001). Les cyclistes ont un revenu plus faible (ce sont des jeunes du Central) ; pour les autres modes, les revenus sont proches.
 - **Valeurs atypiques** (règle 1,5 × IQR), justifiées une par une :
-  - Distance **29 km (ID 14)** et **31 km (ID 17)** : habitants du Nord, le quartier le plus éloigné (Q3 = 24,5 km). Les valeurs sont plausibles et je les garde.
+  - Distance **29 km (ID 14)** et **31 km (ID 17)** : atypiques **sur l'ensemble des 90 habitants** (Q1 = 8, Q3 = 16, borne haute 28 km), mais **pas dans leur quartier**. Dans le Nord, Q1 = 18,5 et Q3 = 24,5 (figure 04b), soit une borne haute de 24,5 + 1,5 × 6 = 33,5 km : la moustache du Nord va jusqu'à 31 km sans point isolé. Ces distances sont donc normales pour un habitant du Nord, et je les garde.
   - Revenu **3 800 € (ID 17)** parmi les automobilistes : 53 ans, or le revenu augmente avec l'âge (r = +0,70). Valeur plausible, je la garde.
   - Revenu **2 620 € (ID 69)** parmi les automobilistes : c'est au contraire **le plus jeune automobiliste (27 ans)** du Nord. Un revenu bas est cohérent avec son âge, pas avec un âge élevé. Valeur plausible, je la garde.
-  - Aucune de ces valeurs n'est une erreur de saisie, mais elles le sont « par rapport à leur groupe », pas en absolu.
+  - Aucune de ces valeurs n'est une erreur de saisie. Le groupe de référence change tout : les **distances** ne sont atypiques qu'**en absolu** et redeviennent normales dans leur quartier, alors que les **revenus** ne sont atypiques qu'**à l'intérieur du groupe Voiture** (ils restent dans la plage habituelle sur l'ensemble des habitants).
 - Pour Satisfaction, l'IQR vaut 1 (Q1 = 6, Q3 = 7). La règle signalerait alors 14 « atypiques » (toutes les notes 4 et 9), qui sont simplement les extrêmes d'une échelle courte : c'est un **artefact de la méthode**.
 
 ## 4. Correlations (Pearson)
@@ -215,12 +223,12 @@ Après la prise en main d'Orange sur SmartCity, nous avons appliqué la même d�
 
 | Colonne | Type / rôle Orange | Signification | Unité |
 |---|---|---|---|
-| `cnit` | texte, méta | Code national d'identification du type (identifiant de variante) | — |
+| `cnit` | texte, méta | Code national d'identification du type. **Pas un identifiant unique** : 20 763 codes pour 20 824 lignes (voir bilan qualité) | — |
 | `lib_mrq_doss` | catégorielle (45 valeurs) | Marque | — |
 | `lib_mod_doss` | texte, méta (434 valeurs) | Modèle commercial | — |
 | `energ` | catégorielle (12 valeurs) | Code énergie (nomenclature ADEME) : GO gazole, ES essence, EH hybride essence non rechargeable, GH hybride gazole non rechargeable, EE hybride rechargeable essence, GN gaz naturel, ES/GN et GN/ES bicarburation essence-GNV, ES/GP et GP/ES bicarburation essence-GPL, FE superéthanol E85, GL hybride rechargeable gazole | — |
 | `hybride` | catégorielle (oui / non) | Motorisation hybride | — |
-| `typ_boite_nb_rapp` | catégorielle (15 valeurs) | Type de boîte (A automatique, M manuelle, V variation continue, D : code non documenté dans nos sources) et nombre de rapports | — |
+| `typ_boite_nb_rapp` | catégorielle (15 valeurs) | Type de boîte (A automatique, M manuelle, V variation continue, D : code non documenté dans nos sources) et nombre de rapports ; quelques codes à vérifier (voir bilan qualité) | — |
 | `puiss_admin` | numérique | Puissance administrative (fiscale) | CV |
 | `puiss_max` | numérique | Puissance maximale du moteur | kW |
 | `masse_ordma_min` | numérique | Masse en ordre de marche, minimale | kg |
@@ -231,10 +239,15 @@ Après la prise en main d'Orange sur SmartCity, nous avons appliqué la même d�
 #### Bilan qualité
 
 ![File CO2](fil_rouge/figures/co2_00_file.png)
+![Data Table CO2](fil_rouge/figures/co2_01_data_table.png)
 ![Column Statistics CO2](fil_rouge/figures/co2_02_column_statistics.png)
 
 - **Valeurs manquantes** *(Column Statistics, colonne Missing)* : **0 % sur les 10 variables**, et les deux métas texte sont renseignées. C'est voulu : le nettoyage a retiré les **56 variantes électriques (EL)**, dont la consommation et le CO₂ manquaient, au lieu de leur inventer une valeur. Le sous-ensemble ne représente donc pas les véhicules électriques.
 - **Doublons** *(widget Unique, regroupement sur toutes les colonnes)* : **20 824 → 20 821 lignes, soit 3 doublons exacts**. Ce sont trois paires de **Lexus RC F**, identiques sur les 12 colonnes retenues. D'après la documentation du nettoyage, le fichier complet à 26 colonnes ne contient aucun doublon exact : ces lignes diffèrent donc par des colonnes non retenues. Nous les gardons, car il s'agit bien de variantes distinctes du catalogue.
+
+  ![Unique](fil_rouge/figures/co2_08_unique_doublons.png)
+- **Identifiant `cnit` non unique** *(Column Statistics ne le montre pas, car c'est une méta texte ; comptage vérifié par le script de contrôle)* : **20 763 codes distincts pour 20 824 lignes**. **122 lignes** partagent leur code avec au moins une autre, soit 61 lignes « en trop ». Plusieurs variantes peuvent donc avoir le même type homologué : `cnit` ne sert pas de clé pour identifier une ligne.
+- **Codes de boîte à vérifier** *(Distributions ou Column Statistics sur `typ_boite_nb_rapp`)* : en plus de **D** (non documenté), on trouve **`V .`** (24 lignes), qui ressemble à une saisie incomplète, ainsi que **`V 0`** (468) et **`A 0`** (36). Ces deux derniers sont probablement une convention : une boîte à variation continue n'a pas de nombre fixe de rapports. Nous les gardons tels quels, car la variable ne sert à aucun de nos constats ; il faudrait les documenter avant de l'utiliser.
 - **Valeurs atypiques de `co2_mixte`** *(Box Plot global → règle 1,5 × IQR → Select Rows « co2_mixte is outside 35 – 267 »)* : Q1 = 122 et Q3 = 180 (Box Plot), donc IQR = 58 et des bornes de 35 et 267 g/km. **433 variantes (2,1 %)** sont hors de ces bornes :
   - **2 en bas** (13 et 27 g/km) : des hybrides rechargeables essence (EE), la BMW i3 et l'Opel Ampera ;
   - **431 en haut**, surtout en **essence (407)** : des sportives et des véhicules haut de gamme (Mercedes-Benz, Ferrari, Lexus, Lamborghini…), d'une puissance médiane de 405 kW.
@@ -245,6 +258,10 @@ Après la prise en main d'Orange sur SmartCity, nous avons appliqué la même d�
 | Box Plot global (quartiles) | Atypiques par énergie |
 |---|---|
 | ![Box Plot global](fil_rouge/figures/co2_05b_boxplot_co2_global.png) | ![Atypiques par énergie](fil_rouge/figures/co2_10_atypiques_par_energie.png) |
+
+![Select Rows atypiques](fil_rouge/figures/co2_09_select_rows_atypiques.png)
+
+*Select Rows « co2_mixte is outside 35 – 267 » : la barre d'état indique 433 lignes en sortie sur 20,8 k en entrée.*
 
 ![Effectifs par énergie](fil_rouge/figures/co2_04_effectifs_energie.png)
 
@@ -271,6 +288,10 @@ Après la prise en main d'Orange sur SmartCity, nous avons appliqué la même d�
 
 *Figure 3 (appui du constat 3). Liste Pearson du widget Correlations : 6 variables numériques, 15 paires.*
 
+![Scatter puissance x CO2](fil_rouge/figures/co2_07_scatter_puissance_co2.png)
+
+*Complément au constat 3 (Scatter Plot, X = puiss_max, Y = co2_mixte, couleur = energ). La relation est croissante mais très dispersée : à puissance égale, le CO₂ varie fortement selon l'énergie et le modèle, ce qui est cohérent avec un r de 0,647 seulement. Le gazole (GO) reste presque entièrement sous 300 kW, tandis que les variantes plus puissantes et les plus émettrices sont surtout à essence (ES). Les hybrides rechargeables (EE) restent sous 100 g/km quelle que soit leur puissance.*
+
 #### Deux pistes d'action
 
 1. **Comparer des variantes à usage comparable.**
@@ -285,7 +306,7 @@ Après la prise en main d'Orange sur SmartCity, nous avons appliqué la même d�
 - Le catalogue date de **mars 2015** ; les véhicules plus récents n'y figurent pas.
 - Chaque variante a **le même poids**, indépendamment de ses ventes ou de son usage : ce n'est pas une image du parc roulant.
 - Ce sont des **valeurs d'homologation**, pas des émissions mesurées en conditions réelles.
-- Les corrélations décrivent des **associations dans ce catalogue**, sans en établir la cause. ➕ Puissance et masse sont d'ailleurs liées entre elles, donc leurs effets ne se séparent pas avec une simple corrélation.
+- Les corrélations décrivent des **associations dans ce catalogue**, sans en établir la cause. ➕ Une corrélation simple ne regarde que deux variables à la fois : elle ne tient compte ni de l'énergie ni des autres caractéristiques du véhicule. Par exemple, une partie du lien entre puissance et CO₂ peut venir de ce que les variantes puissantes sont plus souvent à essence. Puissance et masse, en revanche, sont peu liées entre elles dans ce catalogue (r = 0,214, widget Correlations) : ce sont deux tendances distinctes, et non un même effet compté deux fois.
 - ➕ Les **56 variantes électriques (EL)** ont été retirées, et les rares hybrides rechargeables (EE, GL) sont très peu nombreux : l'analyse décrit surtout les véhicules thermiques. Plusieurs énergies ont des effectifs trop faibles pour être comparées.
 
 ## Annexe — Synthèse SmartCity (même démarche appliquée au jeu d'entraînement)
@@ -311,9 +332,10 @@ Après la prise en main d'Orange sur SmartCity, nous avons appliqué la même d�
 
 ### Fichiers du rendu
 - `TD1_SmartCity.ows` — workflow Orange ; le CSV est référencé en **chemin relatif** (il doit rester dans le même dossier que le `.ows`).
-- `smartcity_residents_90.csv` — copie non modifiée du fichier brut.
+- `smartcity_residents_90.csv` — copie non modifiée du fichier brut fourni pour le TD.
+- `SHA256SUMS` — empreintes SHA-256 des deux CSV, pour vérifier qu'ils n'ont pas été modifiés. Celle de `smartcity_residents_90.csv` est identique à celle du fichier distribué en cours. Celle de `fil_rouge/vehicules_analyse_conso_co2.csv` est identique à celle de `donnees_nettoyees/vehicules_analyse_conso_co2.csv` dans le dépôt [Atelier-01](https://github.com/MachineLearning-NCJP/Atelier-01). Vérification sous Windows : `Get-FileHash <fichier>` ; sous Linux ou macOS : `sha256sum -c SHA256SUMS`.
 - `figures/` — exports d'image des widgets du workflow.
 - `fil_rouge/TD1_CO2.ows` — workflow Orange du projet CO₂, avec `fil_rouge/vehicules_analyse_conso_co2.csv` à côté (chemin relatif).
 - `fil_rouge/figures/` — exports des widgets du workflow CO₂.
 - `fil_rouge/Rendu TD1 - Analyse exploratoire CO2.pdf` — rendu d'origine du groupe sur le projet CO₂.
-- `scripts/controle_td1.py` — outil de contrôle des chiffres (facultatif, ne fait pas partie de l'analyse).
+- `scripts/controle_td1.py` — outil de contrôle des chiffres, pour SmartCity et pour le projet CO₂ (facultatif, ne fait pas partie de l'analyse). Lancement depuis `scripts/` : `python controle_td1.py ../smartcity_residents_90.csv ../fil_rouge/vehicules_analyse_conso_co2.csv`.
